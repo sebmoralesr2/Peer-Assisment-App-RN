@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>User Story Mapping — Agente Inteligente CTeI</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #0d1117;
+    color: #e6edf3;
+    padding: 24px 20px;
+    min-width: 1400px;
+  }
+
+  .header { text-align: center; margin-bottom: 12px; }
+  .header h1 { font-size: 20px; font-weight: 800; color: #58a6ff; }
+  .header .badges { display: flex; gap: 8px; justify-content: center; margin: 6px 0; flex-wrap: wrap; }
+  .badge { font-size: 10px; font-weight: 700; padding: 2px 10px; border-radius: 20px; }
+  .badge-v { background: #1f3a5f; color: #79c0ff; }
+  .badge-new { background: #0f2d1a; color: #3fb950; }
+  .header .sub { font-size: 11px; color: #8b949e; }
+
+  .legend { display: flex; gap: 14px; justify-content: center; margin: 12px 0 14px 0; flex-wrap: wrap; }
+  .li { display: flex; align-items: center; gap: 5px; font-size: 10.5px; color: #c9d1d9; }
+  .ld { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+  .sep { width: 1px; height: 16px; background: #30363d; }
+
+  .personas { display: flex; gap: 10px; justify-content: center; margin-bottom: 16px; flex-wrap: wrap; }
+  .persona { background: #161b22; border: 1px solid #30363d; border-radius: 7px; padding: 5px 13px; font-size: 10.5px; display: flex; align-items: center; gap: 6px; }
+  .persona .name { font-weight: 700; color: #f0f6fc; }
+  .persona .role { color: #8b949e; font-size: 9.5px; }
+
+  /* BOARD: 7 columns (6 epics + infra) */
+  .board-wrap { overflow-x: auto; }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    overflow: hidden;
+    min-width: 1300px;
+  }
+
+  /* BACKBONE */
+  .bb {
+    background: linear-gradient(180deg, #1a2332 0%, #161b22 100%);
+    border-bottom: 3px solid #58a6ff;
+    border-right: 1px solid #30363d;
+    padding: 11px 9px;
+    text-align: center;
+  }
+  .bb:last-child { border-right: none; }
+  .bb-num { font-size: 9.5px; font-weight: 700; color: #58a6ff; margin-bottom: 3px; }
+  .bb-title { font-size: 11.5px; font-weight: 700; color: #f0f6fc; line-height: 1.3; }
+  .bb-user { font-size: 9px; color: #8b949e; margin-top: 4px; font-style: italic; }
+  /* Infra backbone cell */
+  .bb-infra {
+    background: linear-gradient(180deg, #112018 0%, #0f1c14 100%);
+    border-bottom: 3px solid #3fb950;
+  }
+  .bb-infra .bb-num { color: #3fb950; }
+  .bb-infra .bb-title { color: #7ee787; }
+
+  /* EPIC ROW */
+  .epic {
+    padding: 5px 8px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    border-right: 1px solid #30363d;
+    border-bottom: 1px solid #21262d;
+    line-height: 1.3;
+  }
+  .epic:last-child { border-right: none; }
+
+  /* AREA LABELS */
+  .area-label {
+    grid-column: 1 / -1;
+    padding: 5px 14px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    border-top: 1px solid #30363d;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .area-mvp  { background: #0f2d1a; color: #3fb950; border-color: #3fb950; }
+  .area-p2   { background: #191608; color: #e3b341; border-color: #e3b341; }
+  .area-p3   { background: #0c1723; color: #79c0ff; border-color: #79c0ff; }
+
+  .skeleton-line {
+    grid-column: 1 / -1;
+    background: #0d1117;
+    border-top: 2px dashed #3fb950;
+    border-bottom: 2px dashed #3fb950;
+    padding: 4px 14px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #3fb950;
+    text-align: center;
+  }
+
+  /* STORY COLUMNS */
+  .col {
+    padding: 7px 6px;
+    border-right: 1px solid #21262d;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .col:last-child { border-right: none; }
+  /* Infra column styling */
+  .col-infra {
+    background: #0b1810;
+    border-right: 1px solid #1a3028;
+  }
+  .col-infra:last-child { border-right: none; }
+
+  /* ══════════════════════
+     INTERACTIVE CARDS
+  ══════════════════════ */
+  .card {
+    border-radius: 7px;
+    border-left: 3px solid transparent;
+    overflow: hidden;
+    cursor: pointer;
+    transition: filter 0.15s, box-shadow 0.15s;
+    user-select: none;
+  }
+  .card:hover { filter: brightness(1.12); box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+
+  /* Card header — always visible */
+  .card-head {
+    padding: 7px 8px 5px 8px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .card-head-left { flex: 1; }
+  .cid { font-size: 8.5px; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 2px; }
+  .ctitle { font-size: 11px; font-weight: 600; color: #f0f6fc; line-height: 1.3; }
+  .toggle-icon {
+    font-size: 10px;
+    color: #8b949e;
+    flex-shrink: 0;
+    margin-top: 2px;
+    transition: transform 0.2s;
+  }
+  .card.open .toggle-icon { transform: rotate(180deg); }
+
+  /* Tags always visible */
+  .card-tags {
+    padding: 0 8px 6px 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+
+  /* Expandable detail */
+  .card-detail {
+    display: none;
+    padding: 0 8px 8px 8px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding-top: 7px;
+    margin-top: 2px;
+  }
+  .card.open .card-detail { display: block; }
+  .detail-label { font-size: 8.5px; font-weight: 700; color: #8b949e; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 2px; margin-top: 5px; }
+  .detail-label:first-child { margin-top: 0; }
+  .detail-text { font-size: 10px; color: #c9d1d9; line-height: 1.5; }
+  .detail-ac { font-size: 9.5px; color: #79c0ff; line-height: 1.5; }
+
+  /* Tags */
+  .tag { font-size: 8px; font-weight: 700; padding: 1px 5px; border-radius: 8px; }
+  .tag-form { background: #1f3a5f; color: #79c0ff; }
+  .tag-val  { background: #2d1f3d; color: #d2a8ff; }
+  .tag-sys  { background: #12201a; color: #56d364; }
+  .tag-adm  { background: #27191c; color: #ff7b72; }
+  .tag-team { background: #1f2c1f; color: #7ee787; }
+  .tag-mvp  { background: #0a2210; color: #3fb950; border: 1px solid #2ea043; }
+  .tag-p2   { background: #3d2c08; color: #e3b341; }
+  .tag-p3   { background: #0d2339; color: #79c0ff; }
+  .tag-infra{ background: #0a1f12; color: #56d364; border: 1px solid #238636; }
+  .tag-fix  { background: #3d1314; color: #f85149; }
+
+  /* Card priority colors */
+  .c-mvp   { background: #0f2d1a; border-left-color: #3fb950; }
+  .c-mvp .cid { color: #3fb950; }
+  .c-p2    { background: #191608; border-left-color: #e3b341; }
+  .c-p2 .cid { color: #e3b341; }
+  .c-p3    { background: #0c1723; border-left-color: #58a6ff; }
+  .c-p3 .cid { color: #58a6ff; }
+  .c-infra { background: #0e1f15; border-left-color: #3fb950; border-left-style: dashed; }
+  .c-infra .cid { color: #56d364; }
+
+  /* FOOTER */
+  .footer {
+    grid-column: 1 / -1;
+    background: #161b22;
+    border-top: 2px solid #30363d;
+    padding: 10px 16px;
+    display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;
+  }
+  .fstat { text-align: center; }
+  .fstat .v { font-size: 18px; font-weight: 800; color: #58a6ff; }
+  .fstat .l { font-size: 9px; color: #8b949e; margin-top: 1px; }
+
+  .hint { text-align: center; font-size: 10.5px; color: #484f58; margin: 10px 0 14px 0; }
+  .hint span { color: #58a6ff; }
+  .credit { text-align: center; margin-top: 12px; font-size: 10px; color: #484f58; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>User Story Mapping — Agente Inteligente CTeI</h1>
+  <div class="badges">
+  </div>
+  <div class="sub">Formulación automatizada de proyectos CTeI · 12 meses · Meta TRL 7 · Ejecutora: Solventech S.A.S.</div>
+</div>
+
+<p class="hint">👆 <span>Haz clic en cualquier tarjeta</span> para ver la historia completa, criterios de aceptación y notas técnicas</p>
+
+<div class="personas">
+  <div class="persona"><span>📝</span><div><div class="name">Formulador</div><div class="role">Empresas, consultoras, I+D+i</div></div></div>
+  <div class="persona"><span>🔍</span><div><div class="name">Validador Experto</div><div class="role">Krea Proyectos / revisor CTeI</div></div></div>
+  <div class="persona"><span>⚙️</span><div><div class="name">Administrador</div><div class="role">Equipo Solventech</div></div></div>
+  <div class="persona"><span>🤖</span><div><div class="name">Sistema</div><div class="role">Historias habilitadoras</div></div></div>
+</div>
+
+<div class="legend">
+  <div class="li"><div class="ld" style="background:#3fb950;"></div> MVP / Walking Skeleton</div>
+  <div class="li"><div class="ld" style="background:#e3b341;"></div> 2ª prioridad</div>
+  <div class="li"><div class="ld" style="background:#58a6ff;"></div> 3ª prioridad</div>
+  <div class="sep"></div>
+  <div class="li"><div class="ld" style="background:#56d364; border:1px dashed #3fb950;"></div> Infraestructura habilitadora</div>
+  <div class="sep"></div>
+  <div class="li" style="border-left:2px dashed #3fb950; padding-left:7px;">— — Línea Walking Skeleton</div>
+</div>
+
+<div class="board-wrap">
+<div class="board">
+
+<!-- ══════════ BACKBONE ══════════ -->
+<div class="bb"><div class="bb-num">① BACKBONE</div><div class="bb-title">Definir Contexto del Proyecto</div><div class="bb-user">📝 Formulador</div></div>
+<div class="bb"><div class="bb-num">② BACKBONE</div><div class="bb-title">Parametrizar la Generación</div><div class="bb-user">📝 Formulador</div></div>
+<div class="bb"><div class="bb-num">③ BACKBONE</div><div class="bb-title">Orquestar y Generar Componentes</div><div class="bb-user">📝 Formulador</div></div>
+<div class="bb"><div class="bb-num">④ BACKBONE</div><div class="bb-title">Revisar Coherencia y Calidad</div><div class="bb-user">🔍 Validador / 📝 Formulador</div></div>
+<div class="bb"><div class="bb-num">⑤ BACKBONE</div><div class="bb-title">Ajustar el Documento</div><div class="bb-user">📝 Formulador (asistido)</div></div>
+<div class="bb"><div class="bb-num">⑥ BACKBONE</div><div class="bb-title">Exportar Entregable</div><div class="bb-user">📝 Formulador</div></div>
+<div class="bb bb-infra"><div class="bb-num">⑦ BACKBONE</div><div class="bb-title">Administrar Operación Técnica</div><div class="bb-user">⚙️ Admin / 🤖 Sistema</div></div>
+
+<!-- ══════════ EPICS ══════════ -->
+<div class="epic" style="background:#1c1012;color:#f85149;">ÉPICA 1<br/>Definición de Contexto</div>
+<div class="epic" style="background:#191608;color:#e3b341;">ÉPICA 2<br/>Parametrización</div>
+<div class="epic" style="background:#0c1723;color:#79c0ff;">ÉPICA 3<br/>Generación Orquestada</div>
+<div class="epic" style="background:#2d1f3d;color:#d2a8ff;">ÉPICA 4<br/>Revisión y Validación</div>
+<div class="epic" style="background:#1a2110;color:#7ee787;">ÉPICA 5<br/>Ajuste y Refinamiento</div>
+<div class="epic" style="background:#1c1012;color:#f85149;">ÉPICA 6<br/>Exportación</div>
+<div class="epic" style="background:#0b1810;color:#56d364;border-left:2px dashed #238636;">ÉPICA 7<br/>Infraestructura 🔩</div>
+
+<!-- ══════════ MVP ══════════ -->
+<div class="area-label area-mvp">🦴 WALKING SKELETON / MVP — 16 historias · Primera entrega funcional de punta a punta</div>
+
+<!-- COL 1 MVP -->
+<div class="col">
+  <div class="card c-mvp" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-01</div><div class="ctitle">Ingresar problema u oportunidad</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-mvp">✅ MVP</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador, quiero ingresar el problema u oportunidad a resolver, para que el agente comprenda el contexto base del proyecto.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• Campo de texto libre (mín. 100 chars)<br>• El agente debe extraer entidades clave automáticamente<br>• Validación de contenido mínimo antes de continuar</div>
+      <div class="detail-label">Dependencias</div>
+      <div class="detail-ac">INF-01 (validación de entrada)</div>
+    </div>
+  </div>
+  <div class="card c-mvp" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-02</div><div class="ctitle">Registrar empresa y sector</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-mvp">✅ MVP</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador, quiero registrar la empresa o entidad beneficiaria y su sector, para contextualizar la propuesta.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• Campos: nombre empresa, NIT, sector económico<br>• Sector vinculado a taxonomía CTeI Minciencias<br>• Datos guardados en sesión activa</div>
+    </div>
+  </div>
+  <div class="card c-mvp" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-03</div><div class="ctitle">Seleccionar tipología CTeI</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-mvp">✅ MVP</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador, quiero seleccionar la tipología del proyecto CTeI (innovación, desarrollo, investigación), para que la estructura responda al tipo de iniciativa.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• Lista con 3 tipologías según Minciencias<br>• Cada tipología activa plantilla estructural diferente<br>• Selección requerida para avanzar</div>
+    </div>
+  </div>
+  <div class="card c-mvp" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-04 <span style="color:#f85149;font-size:8px;">▲fix</span></div><div class="ctitle">Ingresar reto o brecha identificada</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-mvp">✅ MVP</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador, quiero ingresar el reto, necesidad o brecha identificada, para que la justificación quede alineada desde el inicio.</div>
+      <div class="detail-label">Por qué es MVP</div>
+      <div class="detail-ac">Sin esta entrada, el agente no puede generar una justificación coherente. Es prerrequisito de US-10 (planteamiento del problema).</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• Campo de texto obligatorio<br>• Integrado al contexto de generación junto a US-01<br>• Visible en resumen de insumos antes de generar</div>
+    </div>
+  </div>
+</div>
+
+<!-- COL 2 MVP -->
+<div class="col">
+  <div class="card c-mvp" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-06</div><div class="ctitle">Seleccionar convocatoria objetivo</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-mvp">✅ MVP</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador, quiero seleccionar la convocatoria o estándar objetivo, para que el documento se adapte a sus lineamientos.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• Mínimo: Beneficios Tributarios disponible<br>• Convocatoria define plantilla de secciones requeridas<br>• Afecta estructura de US-10 a US-15</div>
+      <div class="detail-label">Dependencias</div>
+      <div class="detail-ac">Bloquea toda la Épica 3 si no está seleccionada</div>
+    </div>
+  </div>
+</div>
+
+<!-- COL 3 MVP -->
+<div class="col">
+  <div class="card c-mvp" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-10</div><div class="ctitle">Generar planteamiento del problema</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-mvp">✅ MVP</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador, quiero que el sistema genere el planteamiento del problema alineado con los insumos ingresados.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• Incluye contexto, síntomas, causas y consecuencias<br>• Cita la brecha tecnológica identificada (US-04)<br>• Coherente con empresa/sector (US-02)</div>
+      <div class="detail-label">Dependencias</div>
+      <div class="detail-ac">US-01, US-02, US-03, US-04, US-06 · INF-02, INF-03</div>
+    </div>
+  </div>
+  <div class="card c-mvp" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-11</div><div class="ctitle">Generar objetivos</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-mvp">✅ MVP</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador, quiero que el sistema genere objetivos general y específicos coherentes con el problema.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• 1 objetivo general + mín. 3 específicos<br>• Redactados con verbo en infinitivo (metodología SMART)<br>• Alineados directamente con US-10</div>
+      <div class="detail-label">Dependencias</div>
+      <div class="detail-ac">US-10 debe estar generado primero</div>
+    </div>
+  </div>
+  <div class="card c-mvp" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-13</div><div class="ctitle">Generar metodología</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-mvp">✅ MVP</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador, quiero que el sistema genere una metodología consistente con los objetivos y resultados esperados.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• Fases, actividades y responsables definidos<br>• Cada actividad vinculada a un objetivo específico<br>• Incluye cronograma preliminar de actividades</div>
+      <div class="detail-label">Dependencias</div>
+      <div class="detail-ac">US-11 (objetivos) debe completarse antes</div>
+    </div>
+  </div>
+  <div class="card c-mvp" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-14</div><div class="ctitle">Generar resultados, impactos y cronograma</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-mvp">✅ MVP</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador, quiero que el sistema genere resultados esperados, impactos, riesgos y cronograma para completar la estructura.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• Resultados verificables con indicadores<br>• Matriz de riesgos con probabilidad e impacto<br>• Cronograma en formato Gantt o tabla de hitos</div>
+    </div>
+  </div>
+  <div class="card c-mvp" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-15</div><div class="ctitle">Ensamblar documento unificado</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-mvp">✅ MVP</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador, quiero que el sistema ensamble todas las secciones en un documento unificado y coherente.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• Secciones ordenadas según estructura de convocatoria<br>• Sin contradicciones entre secciones<br>• Documento navegable con índice automático</div>
+      <div class="detail-label">Dependencias</div>
+      <div class="detail-ac">INF-04 (módulo de ensamblaje) · US-10 a US-14</div>
+    </div>
+  </div>
+</div>
+
+<!-- COL 4 MVP -->
+<div class="col">
+  <div class="card c-mvp" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-16</div><div class="ctitle">Alertas de incoherencia</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-val">🔍 Validador</span><span class="tag tag-mvp">✅ MVP</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como validador experto, quiero visualizar alertas de incoherencia entre problema, objetivos, metodología y resultados, para detectar debilidades estructurales.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• Panel de alertas con nivel: crítico / advertencia / ok<br>• Vinculadas a la sección específica con el problema<br>• Resuelve el Riesgo #1 identificado en el Charter</div>
+      <div class="detail-label">Nota técnica</div>
+      <div class="detail-ac">Este es el criterio de éxito #2 del Charter: coherencia ≥85% evaluada por expertos</div>
+    </div>
+  </div>
+</div>
+
+<!-- COL 5 MVP -->
+<div class="col">
+  <div style="border:1px dashed #30363d; border-radius:7px; padding:8px; background:#0d1117; text-align:center;">
+    <div style="font-size:14px; margin-bottom:4px;">🔒</div>
+    <div style="font-size:10px; font-weight:700; color:#484f58; margin-bottom:3px;">Sin historias MVP</div>
+    <div style="font-size:9.5px; color:#30363d; line-height:1.4; font-style:italic;">El ajuste requiere que el formulador haya revisado primero el documento generado. Esta épica se activa en la 2ª prioridad.</div>
+  </div>
+</div>
+
+<!-- COL 6 MVP -->
+<div class="col">
+  <div class="card c-mvp" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-23</div><div class="ctitle">Exportar en Word</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-mvp">✅ MVP</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador, quiero exportar el proyecto en Word para editarlo o presentarlo.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• Formato .docx descargable<br>• Estilos de párrafo correctos (títulos, cuerpo, tablas)<br>• Numeración de secciones automática</div>
+    </div>
+  </div>
+</div>
+
+<!-- COL 7 MVP — INFRAESTRUCTURA -->
+<div class="col col-infra">
+  <div class="card c-infra" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">INF-01</div><div class="ctitle">Validar campos mínimos</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-sys">🤖 Sistema</span><span class="tag tag-infra">🔩 Infra</span><span class="tag tag-mvp">✅ MVP</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como sistema, necesito validar campos mínimos de entrada antes de generar contenido.</div>
+      <div class="detail-label">Nota técnica</div>
+      <div class="detail-ac">Prerequisito de toda la Épica 3. Sin validación, el agente puede generar contenido incoherente o vacío.</div>
+    </div>
+  </div>
+  <div class="card c-infra" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">INF-02</div><div class="ctitle">Conexión con modelo de IA</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-sys">🤖 Sistema</span><span class="tag tag-infra">🔩 Infra</span><span class="tag tag-mvp">✅ MVP</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como sistema, necesito conectarme al modelo de IA seleccionado para ejecutar la generación.</div>
+      <div class="detail-label">Nota técnica</div>
+      <div class="detail-ac">Riesgo #9 del Charter: sobredependencia de APIs externas. Arquitectura flexible con soporte multi-proveedor.</div>
+    </div>
+  </div>
+  <div class="card c-infra" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">INF-03</div><div class="ctitle">Motor de orquestación</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-sys">🤖 Sistema</span><span class="tag tag-infra">🔩 Infra</span><span class="tag tag-mvp">✅ MVP</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como sistema, necesito un motor de orquestación que controle dependencias entre secciones.</div>
+      <div class="detail-label">Nota técnica</div>
+      <div class="detail-ac">Core del proyecto. Implementa el enfoque diferencial del Charter: generación interdependiente, no secuencial aislada.</div>
+    </div>
+  </div>
+  <div class="card c-infra" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">INF-04</div><div class="ctitle">Módulo de ensamblaje documental</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-sys">🤖 Sistema</span><span class="tag tag-infra">🔩 Infra</span><span class="tag tag-mvp">✅ MVP</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como sistema, necesito un módulo de ensamblaje documental para unir las salidas parciales en un documento único.</div>
+      <div class="detail-label">Nota técnica</div>
+      <div class="detail-ac">Habilita US-15. Garantiza coherencia narrativa entre secciones independientemente generadas.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SKELETON LINE ══════════ -->
+<div class="skeleton-line">— — — LÍNEA DEL WALKING SKELETON — Historias debajo son deseables, NO son MVP — — —</div>
+
+<!-- ══════════ 2ª PRIORIDAD ══════════ -->
+<div class="area-label area-p2">⭐ 2ª PRIORIDAD — Segunda entrega: profundidad, calidad y experiencia</div>
+
+<div class="col">
+  <div style="border:1px dashed #30363d; border-radius:7px; padding:8px; background:#0d1117; text-align:center;">
+    <div style="font-size:14px; margin-bottom:4px;">✅</div>
+    <div style="font-size:10px; font-weight:700; color:#484f58; margin-bottom:3px;">Épica 1 completada en MVP</div>
+    <div style="font-size:9.5px; color:#30363d; line-height:1.4; font-style:italic;">Todas las historias de definición de contexto (US-01 a US-04) son imprescindibles para la primera entrega. No hay historias deseables adicionales en esta épica.</div>
+  </div>
+</div>
+<div class="col">
+  <div class="card c-p2" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-07</div><div class="ctitle">Definir nivel de profundidad</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-p2">🟡 2ª</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador, quiero definir el nivel de profundidad del documento para controlar alcance y tiempo de generación.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• Opciones: Borrador / Técnico / Completo (+70 págs)<br>• Cada nivel ajusta extensión y detalle por sección<br>• Visible antes de iniciar generación</div>
+    </div>
+  </div>
+</div>
+<div class="col">
+  <div class="card c-p2" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-12</div><div class="ctitle">Generar estado del arte</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-p2">🟡 2ª</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador, quiero que el sistema construya el estado del arte o sustento técnico para justificar la propuesta.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• Mín. 5 referencias académicas relevantes<br>• Identifica gap de conocimiento que justifica el proyecto<br>• Alineado con tipología CTeI seleccionada</div>
+    </div>
+  </div>
+</div>
+<div class="col">
+  <div class="card c-p2" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-17</div><div class="ctitle">Resumen de calidad estructural</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-p2">🟡 2ª</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador, quiero recibir un resumen de calidad estructural del documento para saber qué debo corregir.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• Score de calidad por sección (0-100%)<br>• Vinculado al criterio de éxito #2 del Charter (≥85%)<br>• Sugerencias de mejora accionables</div>
+    </div>
+  </div>
+  <div class="card c-p2" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-19</div><div class="ctitle">Ver avance de generación</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-p2">🟡 2ª</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador, quiero ver el estado de avance de la generación por secciones para entender el proceso en tiempo real.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• Barra de progreso por sección<br>• Estimación de tiempo restante<br>• Notificación cuando el documento esté listo</div>
+    </div>
+  </div>
+</div>
+<div class="col">
+  <div class="card c-p2" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-20</div><div class="ctitle">Editar sección puntual</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-p2">🟡 2ª</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador, quiero editar secciones puntuales sin regenerar todo el documento para conservar trabajo ya validado.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• Editor inline por sección<br>• Historial de versiones por sección<br>• Cambios no afectan otras secciones</div>
+      <div class="detail-label">Alineación con Charter</div>
+      <div class="detail-ac">Refleja que el agente asiste, no reemplaza al experto.</div>
+    </div>
+  </div>
+</div>
+<div class="col">
+  <div class="card c-p2" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-24</div><div class="ctitle">Exportar en PDF</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-p2">🟡 2ª</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador, quiero exportar el proyecto en PDF para compartir una versión cerrada.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• PDF con portada, índice y paginación<br>• No editable (versión final)<br>• Optimizado para impresión</div>
+    </div>
+  </div>
+  <div class="card c-p2" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-25</div><div class="ctitle">Conservar formato formal</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-p2">🟡 2ª</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador, quiero que la exportación conserve encabezados, numeración y estructura formal del proyecto.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• Cumple estructura exigida por Minciencias<br>• Numeración jerárquica correcta (1, 1.1, 1.1.1)<br>• Tablas e imágenes bien posicionadas</div>
+    </div>
+  </div>
+</div>
+<div class="col col-infra">
+  <div class="card c-infra" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">INF-05</div><div class="ctitle">Monitorear consumo de APIs</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-adm">⚙️ Admin</span><span class="tag tag-infra">🔩 Infra</span><span class="tag tag-p2">🟡 2ª</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como administrador, quiero monitorear consumo de APIs y tiempos de respuesta para controlar costo y desempeño.</div>
+      <div class="detail-label">Nota técnica</div>
+      <div class="detail-ac">Riesgo #9 del Charter: sobredependencia de APIs. Dashboard de consumo por proyecto y por modelo.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 3ª PRIORIDAD ══════════ -->
+<div class="area-label area-p3">💡 3ª PRIORIDAD — Tercera entrega: reutilización, refinamiento avanzado y trazabilidad</div>
+
+<div class="col">
+  <div class="card c-p3" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-05</div><div class="ctitle">Adjuntar documentos de referencia</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-p3">🔵 3ª</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador, quiero adjuntar documentos de referencia para enriquecer la generación cuando existan antecedentes.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• Formatos: PDF, Word, Excel<br>• El agente extrae contexto relevante automáticamente<br>• Archivos procesados como contexto adicional</div>
+    </div>
+  </div>
+</div>
+<div class="col">
+  <div class="card c-p3" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-08</div><div class="ctitle">Elegir borrador vs. versión técnica</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-p3">🔵 3ª</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador, quiero indicar si deseo una versión borrador o técnica ampliada para ajustar la salida al momento del proyecto.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• 2 modos: Exploración rápida vs. Entrega formal<br>• Modo borrador genera en menos tiempo<br>• Modo técnico activa revisión de coherencia completa</div>
+    </div>
+  </div>
+  <div class="card c-p3" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-09</div><div class="ctitle">Guardar configuraciones reutilizables</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-p3">🔵 3ª</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador recurrente, quiero guardar configuraciones reutilizables para acelerar futuras formulaciones.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• Plantillas guardadas por convocatoria/sector<br>• Precarga automática de configuraciones previas<br>• Vinculada a criterio de éxito #13: reutilización ≥80%</div>
+    </div>
+  </div>
+</div>
+<div class="col">
+  <div style="border:1px dashed #30363d; border-radius:7px; padding:8px; background:#0d1117; text-align:center;">
+    <div style="font-size:14px; margin-bottom:4px;">✅</div>
+    <div style="font-size:10px; font-weight:700; color:#484f58; margin-bottom:3px;">Épica 3 cubierta en MVP y 2ª prior.</div>
+    <div style="font-size:9.5px; color:#30363d; line-height:1.4; font-style:italic;">La generación orquestada (US-10 a US-15) está completa en el MVP. El estado del arte (US-12) se cubre en 2ª prioridad. No quedan historias de generación para 3ª entrega.</div>
+  </div>
+</div>
+<div class="col">
+  <div class="card c-p3" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-18</div><div class="ctitle">Contrastar con criterios de convocatoria</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-val">🔍 Validador</span><span class="tag tag-p3">🔵 3ª</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como validador experto, quiero contrastar el borrador con criterios de convocatorias CTeI para anticipar observaciones.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• Checklist automático vs. criterios Minciencias<br>• Score de cumplimiento por requisito<br>• Genera reporte de brechas para corrección</div>
+    </div>
+  </div>
+</div>
+<div class="col">
+  <div class="card c-p3" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-21</div><div class="ctitle">Regenerar sección débil</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-p3">🔵 3ª</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador, quiero regenerar únicamente una sección débil para mejorar la calidad sin afectar el resto.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• Selección granular de sección a regenerar<br>• Preserva contexto de secciones adyacentes<br>• Compara versión anterior vs. nueva</div>
+    </div>
+  </div>
+  <div class="card c-p3" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">US-22</div><div class="ctitle">Comentarios internos de revisión</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-form">📝 Formulador</span><span class="tag tag-p3">🔵 3ª</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como formulador, quiero dejar comentarios internos sobre cambios requeridos para coordinar la revisión con el equipo.</div>
+      <div class="detail-label">Criterios de aceptación</div>
+      <div class="detail-ac">• Comentarios por sección visibles solo al equipo<br>• Estados: pendiente / resuelto<br>• Exportación con/sin comentarios</div>
+    </div>
+  </div>
+</div>
+<div class="col">
+  <div style="border:1px dashed #30363d; border-radius:7px; padding:8px; background:#0d1117; text-align:center;">
+    <div style="font-size:14px; margin-bottom:4px;">✅</div>
+    <div style="font-size:10px; font-weight:700; color:#484f58; margin-bottom:3px;">Épica 6 cubierta en MVP y 2ª prior.</div>
+    <div style="font-size:9.5px; color:#30363d; line-height:1.4; font-style:italic;">La exportación Word (US-23) está en MVP. PDF y formato formal (US-24, US-25) se cubren en 2ª prioridad. No hay exportación adicional para 3ª entrega.</div>
+  </div>
+</div>
+<div class="col col-infra">
+  <div class="card c-infra" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">INF-06</div><div class="ctitle">Configurar modelos sin código</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-adm">⚙️ Admin</span><span class="tag tag-infra">🔩 Infra</span><span class="tag tag-p3">🔵 3ª</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como administrador, quiero configurar proveedores/modelos de IA sin cambiar el código base.</div>
+      <div class="detail-label">Nota técnica</div>
+      <div class="detail-ac">Mitiga Riesgo #9 del Charter. Panel admin con selección de provider (OpenAI, Anthropic, etc.) y parámetros.</div>
+    </div>
+  </div>
+  <div class="card c-infra" onclick="toggle(this)">
+    <div class="card-head"><div class="card-head-left"><div class="cid">INF-07</div><div class="ctitle">Registrar retrospectivas técnicas</div></div><span class="toggle-icon">▼</span></div>
+    <div class="card-tags"><span class="tag tag-team">👥 Equipo</span><span class="tag tag-infra">🔩 Infra</span><span class="tag tag-p3">🔵 3ª</span></div>
+    <div class="card-detail">
+      <div class="detail-label">Historia completa</div>
+      <div class="detail-text">Como equipo, queremos registrar retrospectivas y decisiones técnicas para sostener trazabilidad del proyecto.</div>
+      <div class="detail-label">Nota técnica</div>
+      <div class="detail-ac">Cumple criterio de gestión ágil del Project Plan: retrospectivas por sprint y documentación de decisiones.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ FOOTER ══════════ -->
+<div class="footer">
+  <div class="fstat"><div class="v">32</div><div class="l">Total historias</div></div>
+  <div class="fstat"><div class="v" style="color:#3fb950;">16</div><div class="l">MVP (incl. US-04)</div></div>
+  <div class="fstat"><div class="v" style="color:#e3b341;">8</div><div class="l">2ª prioridad</div></div>
+  <div class="fstat"><div class="v" style="color:#79c0ff;">8</div><div class="l">3ª prioridad</div></div>
+  <div class="fstat"><div class="v" style="color:#56d364;">7</div><div class="l">Infraestructura</div></div>
+  <div class="fstat"><div class="v">7</div><div class="l">Épicas + Infra</div></div>
+  <div class="fstat"><div class="v">2</div><div class="l">Perfiles usuario</div></div>
+  <div class="fstat"><div class="v">TRL 7</div><div class="l">Meta tecnológica</div></div>
+</div>
+
+</div><!-- /board -->
+</div><!-- /board-wrap -->
+
+<p class="credit">
+  Agente Inteligente CTeI · PM: Alejandro Fontalvo Gómez · Scrum: Juan S. Morales Rincón · Finanzas: Sibeli I. Rodríguez Díaz
+  · Ejecutora: Solventech S.A.S. · Sponsor: Universidad del Norte · Aliado: Krea Proyectos S.A.S. · USM v4.0
+</p>
+
+<script>
+function toggle(card) {
+  card.classList.toggle('open');
+}
+</script>
+</body>
+</html>
