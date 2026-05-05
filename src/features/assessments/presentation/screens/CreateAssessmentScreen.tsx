@@ -30,6 +30,7 @@ export default function CreateAssessmentScreen({ route, navigation }: Props) {
   const user = useAuthStore((state) => state.user);
 
   const [assessmentName, setAssessmentName] = useState('');
+  const [category, setCategory] = useState('');
   const [startDateTime, setStartDateTime] = useState<Date | null>(null);
   const [endDateTime, setEndDateTime] = useState<Date | null>(null);
   const [visibility, setVisibility] = useState(true);
@@ -56,6 +57,16 @@ export default function CreateAssessmentScreen({ route, navigation }: Props) {
     const minute = date.getMinutes().toString().padStart(2, '0');
 
     return `${day}/${month}/${year} - ${hour}:${minute}`;
+  };
+
+  const formatLocalDateTimeForApi = (date: Date) => {
+    const year = date.getFullYear();
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const day = date.getDate().toString().padStart(2, '0');
+    const hour = date.getHours().toString().padStart(2, '0');
+    const minute = date.getMinutes().toString().padStart(2, '0');
+
+    return `${year}-${month}-${day}T${hour}:${minute}:00`;
   };
 
   const openPicker = (target: PickerTarget) => {
@@ -119,7 +130,12 @@ export default function CreateAssessmentScreen({ route, navigation }: Props) {
         return;
       }
 
-      if (!assessmentName.trim() || !startDateTime || !endDateTime) {
+      if (
+        !assessmentName.trim() ||
+        !category.trim() ||
+        !startDateTime ||
+        !endDateTime
+      ) {
         Alert.alert('Error', 'Completa todos los campos');
         return;
       }
@@ -133,12 +149,13 @@ export default function CreateAssessmentScreen({ route, navigation }: Props) {
 
       await createAssessmentUseCase.execute(user.token, {
         assessmentName: assessmentName.trim(),
+        category: category.trim(),
         courseCode,
         courseName,
         teacherEmail: user.email,
         visibility,
-        startAt: startDateTime.toISOString(),
-        endAt: endDateTime.toISOString(),
+        startAt: formatLocalDateTimeForApi(startDateTime),
+        endAt: formatLocalDateTimeForApi(endDateTime),
         status: true,
       });
 
@@ -184,6 +201,18 @@ export default function CreateAssessmentScreen({ route, navigation }: Props) {
             value={assessmentName}
             onChangeText={setAssessmentName}
             placeholder="Escribe el nombre de la evaluación"
+            placeholderTextColor="#517A4688"
+            style={styles.input}
+          />
+
+          <View style={styles.space} />
+
+          <Text style={styles.label}>Categoría</Text>
+
+          <TextInput
+            value={category}
+            onChangeText={setCategory}
+            placeholder="Ej: Trabajo en equipo, Laboratorio, Proyecto final"
             placeholderTextColor="#517A4688"
             style={styles.input}
           />

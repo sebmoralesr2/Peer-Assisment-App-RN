@@ -1,22 +1,30 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+
+type Props = {
+  title: string;
+  subtitle: string;
+  onPress?: () => void;
+};
 
 export default function StudentEvaluationCard({
   title,
   subtitle,
-}: {
-  title: string;
-  subtitle: string;
-}) {
+  onPress,
+}: Props) {
   return (
-    <View style={styles.container}>
+    <TouchableOpacity
+      activeOpacity={0.85}
+      onPress={onPress}
+      style={styles.container}
+    >
       <Icon
-      name="clipboard-check-outline"
-      size={28}
-      color="#517A46"
-      style={styles.icon}
-    />
+        name="clipboard-check-outline"
+        size={28}
+        color="#517A46"
+        style={styles.icon}
+      />
 
       <Text style={styles.title} numberOfLines={2}>
         {title}
@@ -25,7 +33,7 @@ export default function StudentEvaluationCard({
       <Text style={styles.subtitle} numberOfLines={2}>
         {subtitle}
       </Text>
-    </View>
+    </TouchableOpacity>
   );
 }
 

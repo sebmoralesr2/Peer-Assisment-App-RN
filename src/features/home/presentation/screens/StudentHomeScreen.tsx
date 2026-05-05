@@ -9,6 +9,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+
+import { RootStackParamList } from '../../../../app/navigation/AppNavigator';
 import { useAuthStore } from '../../../auth/presentation/store/authStore';
 import { HomeRemoteDataSource } from '../../data/datasources/HomeRemoteDataSource';
 import { HomeRepositoryImpl } from '../../data/repositories/HomeRepositoryImpl';
@@ -20,7 +23,9 @@ import StudentEvaluationCard from '../components/StudentEvaluationCard';
 import PublishedResultCard from '../components/PublishedResultCard';
 import ExpandableGroupCard from '../components/ExpandableGroupCard';
 
-export default function StudentHomeScreen() {
+type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
+
+export default function StudentHomeScreen({ navigation }: Props) {
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
 
@@ -62,7 +67,9 @@ export default function StudentHomeScreen() {
           getAssessmentsUseCase.execute(user.email, user.token),
           getResultsUseCase.execute(user.email, user.token),
         ]);
-
+        
+        console.log('GROUPS DATA:', JSON.stringify(groupsData, null, 2));
+        
         setGroups(groupsData);
         setAssessments(assessmentsData);
         setResults(resultsData);
@@ -111,9 +118,9 @@ export default function StudentHomeScreen() {
             onPress={handleLogout}
             activeOpacity={0.8}
             style={styles.logoutButton}
-            >
+          >
             <Icon name="logout" size={34} color="#FFFFFF" />
-           </TouchableOpacity>
+          </TouchableOpacity>
         </View>
       </SafeAreaView>
 
@@ -136,8 +143,13 @@ export default function StudentHomeScreen() {
             {assessments.map((assessment, index) => {
               const title =
                 assessment?.AssessmentName?.toString() ?? 'Sin nombre';
+
               const courseName =
                 assessment?.CourseName?.toString() ?? 'Sin curso';
+
+              const category =
+              assessment?.Categoria?.toString() ?? 'Sin categoría';
+
               const endAtRaw = assessment?.EndAt?.toString() ?? '';
               const endAt = endAtRaw.includes('T')
                 ? endAtRaw.split('T')[0]
@@ -145,9 +157,22 @@ export default function StudentHomeScreen() {
 
               return (
                 <StudentEvaluationCard
-                    key={`${assessment?._id ?? title}-${index}`}
-                    title={title}
-                    subtitle={`${courseName} • Hasta ${endAt}`}
+                  key={`${assessment?._id ?? title}-${index}`}
+                  title={title}
+                  subtitle={`${courseName} • ${category} • Hasta ${endAt}`}
+                  onPress={() =>
+                    navigation.navigate('StudentAssessment', {
+                      assessmentId: assessment._id,
+                      assessmentName: title,
+                      courseCode: assessment.CourseCode?.toString() ?? '',
+                      groupCode: assessment.GroupCode?.toString() ?? '',
+                      peers:
+                        groups.find(
+                          (group) =>
+                            group?.CourseCode?.toString() === assessment.CourseCode?.toString(),
+                        )?.Peers ?? [],
+                    })
+                  }
                 />
               );
             })}
@@ -169,17 +194,27 @@ export default function StudentHomeScreen() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             {results.map((result, index) => (
               <PublishedResultCard
+
               key={`${result?._id ?? result?.AssessmentName ?? index}-${index}`}
+            
               title={result?.AssessmentName?.toString() ?? 'Evaluación'}
+            
               subtitle={`Curso ${result?.CourseCode?.toString() ?? 'Sin curso'}`}
+            
               average={Number(result?.g_avg ?? 0)}
-              isFinal={result?.IsFinal === true}
+            
+              isFinal={result?.Published === true}
+            
               message={
-                result?.ResultMessage?.toString() ??
-                (result?.IsFinal === true
-                  ? 'Resultado final'
-                  : 'Resultado provisional sujeto a cambios hasta que todos respondan.')
+            
+                result?.Published === true
+            
+                  ? 'Resultado publicado por el profesor'
+            
+                  : 'Resultado provisional sujeto a cambios hasta que todos respondan.'
+            
               }
+            
             />
             ))}
           </ScrollView>

@@ -2,6 +2,7 @@ import { Assessment } from '../entities/Assessment';
 
 export type CreateAssessmentData = {
   assessmentName: string;
+  category: string;
   courseCode: string;
   courseName: string;
   teacherEmail: string;
@@ -12,13 +13,34 @@ export type CreateAssessmentData = {
 };
 
 export interface AssessmentsRepository {
+  createAssessment(
+    accessToken: string,
+    data: CreateAssessmentData,
+  ): Promise<void>;
+
   getTeacherAssessments(
     accessToken: string,
     teacherEmail: string,
   ): Promise<Assessment[]>;
 
-  createAssessment(
+  submitAssessmentResponses(
     accessToken: string,
-    data: CreateAssessmentData,
+    records: Record<string, any>[],
+  ): Promise<void>;
+
+  hasStudentSubmittedAssessment(
+    accessToken: string,
+    assessmentId: string,
+    evaluatorEmail: string,
+  ): Promise<boolean>;
+
+  getAssessmentResponses(
+    accessToken: string,
+    assessmentId: string,
+  ): Promise<any[]>;
+  
+  publishAssessmentResults(
+    accessToken: string,
+    records: any[],
   ): Promise<void>;
 }

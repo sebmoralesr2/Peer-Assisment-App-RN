@@ -99,35 +99,26 @@ export default function TeacherCourseGroupsScreen({ route, navigation }: Props) 
 
   const formatAssessmentStatus = (assessment: Assessment) => {
     if (!assessment.status) return 'Cerrada';
-  
+
     const now = new Date();
     const start = new Date(assessment.startAt);
     const end = new Date(assessment.endAt);
-  
-    console.log('ASSESSMENT:', assessment.assessmentName);
-    console.log('NOW:', now.toISOString());
-    console.log('START:', assessment.startAt, start.toISOString());
-    console.log('END:', assessment.endAt, end.toISOString());
-  
+
     if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
       return 'Activa';
     }
-  
+
     if (now < start) return 'Programada';
     if (now > end) return 'Finalizada';
-  
+
     return 'Activa';
   };
 
-  if (loading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color="#517A46" />
-      </View>
-    );
-  }
-
-  return (
+  return loading ? (
+    <View style={styles.center}>
+      <ActivityIndicator size="large" color="#517A46" />
+    </View>
+  ) : (
     <View style={styles.screen}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -200,12 +191,22 @@ export default function TeacherCourseGroupsScreen({ route, navigation }: Props) 
                 <TouchableOpacity
                   key={assessment.id}
                   style={styles.card}
-                  onPress={() => {}}
+                  onPress={() =>
+                    navigation.navigate('TeacherAssessmentResults', {
+                      assessmentId: assessment.id,
+                      assessmentName: assessment.assessmentName,
+                    })
+                  }
                 >
-                  <View>
+                  <View style={styles.cardInfo}>
                     <Text style={styles.cardTitle}>
                       {assessment.assessmentName}
                     </Text>
+
+                    <Text style={styles.categoryText}>
+                      Categoría: {assessment.category || 'Sin categoría'}
+                    </Text>
+
                     <Text
                       style={[
                         styles.cardSubtitle,
@@ -235,7 +236,7 @@ export default function TeacherCourseGroupsScreen({ route, navigation }: Props) 
                 })
               }
             >
-              <View>
+              <View style={styles.cardInfo}>
                 <Text style={styles.cardTitle}>{group.groupName}</Text>
                 <Text style={styles.cardSubtitle}>
                   Código: {group.groupCode}
@@ -318,10 +319,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
+  cardInfo: {
+    flex: 1,
+    paddingRight: 12,
+  },
   cardTitle: {
     fontSize: 16,
     fontWeight: '700',
     color: '#517A46',
+  },
+  categoryText: {
+    color: '#5E738B',
+    marginTop: 4,
+    fontSize: 13,
+    fontWeight: '600',
   },
   cardSubtitle: {
     color: '#5E738B',
