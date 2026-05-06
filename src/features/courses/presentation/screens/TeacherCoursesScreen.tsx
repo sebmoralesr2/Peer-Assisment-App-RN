@@ -161,12 +161,13 @@ const styles = StyleSheet.create({
   },
   backButton: {
     position: 'absolute',
-    top: 18,
+    top: 55,
     left: 16,
     width: 44,
     height: 44,
     justifyContent: 'center',
     alignItems: 'center',
+    zIndex: 10,
   },
   headerTitle: {
     color: '#FFFFFF',
