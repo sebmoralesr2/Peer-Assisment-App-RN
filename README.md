@@ -102,6 +102,9 @@ YouTube antes de entregar:
 | Implementación de caché | PENDIENTE |
 | Revisión de arquitectura limpia | PENDIENTE |
 
+La secuencia sugerida para grabar cada video está disponible en
+[`docs/VIDEO_GUIDE.md`](docs/VIDEO_GUIDE.md).
+
 ## Ejecución De La Aplicación
 
 Iniciar Metro:
