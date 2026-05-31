@@ -1,97 +1,137 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Peer Assessment App RN
 
-# Getting Started
+Aplicación móvil desarrollada en React Native para gestionar evaluaciones entre
+compañeros de trabajo académico. Permite organizar cursos y grupos, registrar
+estudiantes mediante archivos CSV, crear evaluaciones de pares y publicar
+resultados.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Descripción
 
-## Step 1: Start Metro
+El propósito de la aplicación es facilitar la evaluación del desempeño de los
+integrantes de un grupo. La plataforma separa los flujos de acuerdo con el rol
+autenticado:
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+- **Docente:** carga archivos CSV, crea cursos y grupos, consulta estudiantes,
+  crea evaluaciones y publica resultados.
+- **Estudiante:** consulta sus grupos, identifica compañeros, responde
+  evaluaciones activas y revisa calificaciones publicadas.
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+El alcance incluye autenticación, persistencia local de sesión, gestión
+académica, evaluación de pares y consulta de reportes. La aplicación consume una
+API remota para almacenar y consultar los datos.
 
-```sh
-# Using npm
+## Funcionalidades Principales
+
+- Registro, verificación e inicio de sesión de usuarios.
+- Manejo de roles de docente y estudiante.
+- Procesamiento de archivos CSV para crear cursos, grupos y registros de
+  estudiantes.
+- Consulta de grupos y compañeros asignados.
+- Creación de evaluaciones por parte del docente.
+- Evaluación de compañeros según compromiso, puntualidad, calidad de trabajo y
+  convivencia.
+- Consolidación y publicación de promedios.
+- Consulta de resultados publicados.
+- Persistencia de la sesión mediante caché local.
+
+## Arquitectura
+
+El proyecto sigue un enfoque inspirado en arquitectura limpia:
+
+- `src/features/*/domain`: entidades, contratos de repositorios y casos de uso.
+- `src/features/*/data`: datasources remotos e implementaciones de repositorios.
+- `src/features/*/presentation`: pantallas, componentes y store de estado.
+- `src/core`: utilidades compartidas, cliente HTTP, almacenamiento local y
+  constantes.
+- `src/shared`: componentes reutilizables.
+
+Las pantallas dependen de casos de uso. Los casos de uso dependen de contratos de
+repositorios y las implementaciones conectan con los datasources remotos. Esta
+separación permite probar la lógica con mocks sin realizar solicitudes reales.
+
+## Caché Local
+
+La sesión autenticada se almacena con `AsyncStorage` usando la llave
+`auth_user`.
+
+- **Escritura:** `setUser` serializa y guarda el usuario después del login.
+- **Lectura:** `loadUserFromStorage` restaura la sesión al iniciar la app.
+- **Invalidación:** `logout` elimina `auth_user` y limpia el usuario del store.
+
+El caché conserva únicamente la sesión necesaria para mantener autenticado al
+usuario. Los datos académicos se consultan nuevamente al cargar las pantallas.
+
+## Pruebas
+
+Las pruebas utilizan Jest, React Test Renderer y mocks para aislar dependencias
+nativas y solicitudes HTTP.
+
+```bash
+npm install
+npm test -- --runInBand
+```
+
+Para ejecutar cada grupo por separado:
+
+```bash
+npm test -- __tests__/components --runInBand
+npm test -- __tests__/integration --runInBand
+npm test -- __tests__/flow --runInBand
+npm test -- __tests__/unit --runInBand
+```
+
+Cobertura funcional incluida:
+
+- Widgets de autenticación, botones, etiquetas y tarjetas principales.
+- Flujo de login con validaciones y mock del cliente HTTP.
+- Procesamiento CSV, consulta de grupos, creación de evaluación, envío de
+  respuestas y publicación de resultados con cliente HTTP mockeado.
+- Casos unitarios para roles, login y caché de sesión.
+
+## Videos
+
+Reemplazar cada marcador `PENDIENTE` con el enlace público o no listado de
+YouTube antes de entregar:
+
+| Video | Enlace |
+| --- | --- |
+| Demo de gestión académica | PENDIENTE |
+| Demo de evaluación y reportes | PENDIENTE |
+| Pruebas de widgets con mocks | PENDIENTE |
+| Pruebas de integración con cliente HTTP mock | PENDIENTE |
+| Implementación de caché | PENDIENTE |
+| Revisión de arquitectura limpia | PENDIENTE |
+
+## Ejecución De La Aplicación
+
+Iniciar Metro:
+
+```bash
 npm start
-
-# OR using Yarn
-yarn start
 ```
 
-## Step 2: Build and run your app
+Ejecutar la aplicación en Android:
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
+```bash
 npm run android
-
-# OR using Yarn
-yarn android
 ```
 
-### iOS
+Ejecutar la aplicación en iOS:
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
+```bash
 bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+bundle exec pod install --project-directory=ios
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+## Verificación
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+Antes de entregar:
 
-## Step 3: Modify your app
+```bash
+npm test -- --runInBand
+npm run lint
+```
 
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+El branch `main` debe contener la versión final y funcional de la aplicación,
+incluyendo este README con todos los enlaces actualizados.
