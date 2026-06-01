@@ -90,20 +90,17 @@ Cobertura funcional incluida:
 
 ## Videos
 
-Reemplazar cada marcador `PENDIENTE` con el enlace público o no listado de
-YouTube antes de entregar:
+## Video de comparativa entre Flutter y React
+link: https://drive.google.com/drive/folders/1sueFDMfYcy82S15yoNjBTbaRwpIfPQy6?usp=sharing
 
 | Video | Enlace |
 | --- | --- |
-| Demo de gestión académica | PENDIENTE |
-| Demo de evaluación y reportes | PENDIENTE |
-| Pruebas de widgets con mocks | PENDIENTE |
-| Pruebas de integración con cliente HTTP mock | PENDIENTE |
-| Implementación de caché | PENDIENTE |
-| Revisión de arquitectura limpia | PENDIENTE |
-
-La secuencia sugerida para grabar cada video está disponible en
-[`docs/VIDEO_GUIDE.md`](docs/VIDEO_GUIDE.md).
+| Demo de gestión académica | [(https://drive.google.com/drive/folders/1sueFDMfYcy82S15yoNjBTbaRwpIfPQy6?usp=sharing) |
+| Demo de evaluación y reportes | https://drive.google.com/drive/folders/1sueFDMfYcy82S15yoNjBTbaRwpIfPQy6?usp=sharing |
+| Pruebas de widgets con mocks | https://drive.google.com/drive/folders/1sueFDMfYcy82S15yoNjBTbaRwpIfPQy6?usp=sharing |
+| Pruebas de integración con cliente HTTP mock | https://drive.google.com/drive/folders/1sueFDMfYcy82S15yoNjBTbaRwpIfPQy6?usp=sharing |
+| Implementación de caché | https://drive.google.com/drive/folders/1sueFDMfYcy82S15yoNjBTbaRwpIfPQy6?usp=sharing |
+| Revisión de arquitectura limpia | https://drive.google.com/drive/folders/1sueFDMfYcy82S15yoNjBTbaRwpIfPQy6?usp=sharing |
 
 ## Ejecución De La Aplicación
 
@@ -126,15 +123,3 @@ bundle install
 bundle exec pod install --project-directory=ios
 npm run ios
 ```
-
-## Verificación
-
-Antes de entregar:
-
-```bash
-npm test -- --runInBand
-npm run lint
-```
-
-El branch `main` debe contener la versión final y funcional de la aplicación,
-incluyendo este README con todos los enlaces actualizados.
